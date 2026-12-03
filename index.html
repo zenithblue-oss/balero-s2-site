@@ -1,339 +1,178 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Balero S2 — Retro console emulator for iPhone and iPad</title>
-    <meta name="description" content="Balero S2 is a retro console emulator for iPhone and iPad. Play homebrew and the disc images you dumped from discs you own. No games or BIOS included.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg: #07090e;
-            --surface: #0e121a;
-            --surface-elevated: #151b27;
-            --border: #222a3d;
-            --electric-blue: #0070ff;
-            --accent-cyan: #00d2ff;
-            --accent-gold: #ffbe2e;
-            --text-primary: #f2f5fa;
-            --text-secondary: #94a3b8;
-            --text-muted: #64748b;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--bg);
-            color: var(--text-primary);
-            line-height: 1.6;
-            overflow-x: hidden;
-        }
-
-        /* Ambient background glow */
-        .ambient-glow {
-            position: fixed;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100vw;
-            height: 600px;
-            background: radial-gradient(circle at 50% 0%, rgba(0, 112, 255, 0.18) 0%, rgba(0, 210, 255, 0.05) 50%, transparent 80%);
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .container {
-            max-width: 1140px;
-            margin: 0 auto;
-            padding: 0 24px;
-            position: relative;
-            z-index: 1;
-        }
-
-        /* Navigation */
-        nav {
-            padding: 24px 0;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .logo {
-            font-size: 22px;
-            font-weight: 800;
-            background: linear-gradient(135deg, #fff 0%, var(--accent-cyan) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .badge {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            font-weight: 600;
-            background: rgba(0, 112, 255, 0.15);
-            border: 1px solid rgba(0, 112, 255, 0.4);
-            color: var(--accent-cyan);
-            padding: 4px 10px;
-            border-radius: 999px;
-            text-transform: uppercase;
-        }
-
-        /* Hero */
-        .hero {
-            padding: 96px 0 64px;
-            text-align: center;
-        }
-
-        .hero h1 {
-            font-size: clamp(40px, 6vw, 68px);
-            font-weight: 800;
-            letter-spacing: -0.03em;
-            line-height: 1.1;
-            margin-bottom: 24px;
-        }
-
-        .hero h1 span {
-            background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--electric-blue) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .hero p {
-            font-size: clamp(17px, 2vw, 20px);
-            color: var(--text-secondary);
-            max-width: 680px;
-            margin: 0 auto 40px;
-        }
-
-        .cta-group {
-            display: flex;
-            justify-content: center;
-            gap: 16px;
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            padding: 14px 28px;
-            border-radius: 12px;
-            font-weight: 600;
-            font-size: 15px;
-            text-decoration: none;
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--electric-blue) 0%, #0050d0 100%);
-            color: #fff;
-            box-shadow: 0 4px 24px rgba(0, 112, 255, 0.35);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 32px rgba(0, 112, 255, 0.5);
-        }
-
-        .btn-secondary {
-            background: var(--surface-elevated);
-            color: var(--text-primary);
-            border: 1px solid var(--border);
-        }
-
-        .btn-secondary:hover {
-            background: var(--border);
-            transform: translateY(-2px);
-        }
-
-        /* Grid Cards */
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 24px;
-            padding: 64px 0;
-        }
-
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            padding: 32px;
-            border-radius: 18px;
-            transition: all 0.25s ease;
-        }
-
-        .card:hover {
-            border-color: rgba(0, 210, 255, 0.4);
-            transform: translateY(-4px);
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
-        }
-
-        .card-icon {
-            font-size: 32px;
-            margin-bottom: 20px;
-        }
-
-        .card h3 {
-            font-size: 20px;
-            font-weight: 700;
-            margin-bottom: 12px;
-        }
-
-        .card p {
-            color: var(--text-secondary);
-            font-size: 15px;
-        }
-
-        /* Specs Table */
-        .specs {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 18px;
-            overflow: hidden;
-            margin: 64px 0;
-        }
-
-        .specs-header {
-            padding: 24px 32px;
-            border-bottom: 1px solid var(--border);
-            font-size: 18px;
-            font-weight: 700;
-        }
-
-        .specs-row {
-            display: flex;
-            padding: 16px 32px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-            font-size: 14px;
-        }
-
-        .specs-row:last-child {
-            border-bottom: none;
-        }
-
-        .specs-label {
-            width: 240px;
-            color: var(--text-muted);
-            font-family: 'JetBrains Mono', monospace;
-        }
-
-        .specs-val {
-            color: var(--text-primary);
-            font-weight: 500;
-        }
-
-        /* Footer */
-        footer {
-            padding: 48px 0;
-            text-align: center;
-            border-top: 1px solid rgba(255, 255, 255, 0.05);
-            color: var(--text-muted);
-            font-size: 13px;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balero S2: Retro Emulator</title>
+<meta name="description" content="Balero S2 is a retro console emulator for your phone and tablet. Import the discs you own, add your own covers, play with touch controls or a game controller. No games or BIOS included.">
+<meta name="theme-color" content="#0E0F12">
+<link rel="canonical" href="https://zenithblue-oss.github.io/balero-s2-site/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Balero S2">
+<meta property="og:title" content="Balero S2: Retro Emulator">
+<meta property="og:description" content="Play classics from your discs. Touch controls or a game controller, save states, settings per game. No games or BIOS included.">
+<meta property="og:url" content="https://zenithblue-oss.github.io/balero-s2-site/">
+<meta property="og:image" content="https://zenithblue-oss.github.io/balero-s2-site/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="800">
+<meta property="og:image:alt" content="Balero S2, retro console emulator: a phone in landscape shows the Library screen in front of a wall of cover art.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Balero S2: Retro Emulator">
+<meta name="twitter:description" content="Play classics from your discs. No games or BIOS included.">
+<meta name="twitter:image" content="https://zenithblue-oss.github.io/balero-s2-site/img/og.jpg">
+<meta name="twitter:image:alt" content="Balero S2, retro console emulator: a phone in landscape shows the Library screen in front of a wall of cover art.">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" as="image" href="img/header-1200.webp" media="(max-width: 899px)">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="ambient-glow"></div>
-    <div class="container">
-        <nav>
-            <div class="logo">
-                BALERO S2
-                <span class="badge">iPhone &amp; iPad · iOS 17.4+</span>
-            </div>
-            <div>
-                <a href="#specs" class="btn btn-secondary" style="padding: 8px 18px; font-size: 13px;">Specs</a>
-            </div>
-        </nav>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="img/favicon-32.png" srcset="img/apple-touch-icon.png 2x" alt="" width="30" height="30">Balero S2</a>
+    <nav aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#faq">FAQ</a>
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </div>
+</header>
 
-        <section class="hero">
-            <h1>Retro console.<br><span>On iPhone and iPad.</span></h1>
-            <p>Play homebrew and the disc images you dumped from discs and a console you own, with touch controls or a game controller. Balero S2 comes with no games and no BIOS.</p>
-            <div class="cta-group">
-                <a href="#features" class="btn btn-primary">Explore Features</a>
-                <a href="support.html" class="btn btn-secondary">Support</a>
-            </div>
-        </section>
-
-        <div class="grid" id="features">
-            <div class="card">
-                <div class="card-icon">⚡️</div>
-                <h3>Interpreters only</h3>
-                <p>The App Store version runs the console's processors with interpreters only and never generates code at run time. Speed depends on your device and the game, and some games run below full speed.</p>
-            </div>
-            <div class="card">
-                <div class="card-icon">🎨</div>
-                <h3>Metal graphics</h3>
-                <p>Graphics drawn with Metal, at up to 6x the original resolution. Quick settings while you play: resolution, aspect ratio and speed.</p>
-            </div>
-            <div class="card">
-                <div class="card-icon">📚</div>
-                <h3>Your library</h3>
-                <p>Import disc images (.iso, .bin, .m3u) and homebrew (.elf) with the file picker, or copy them into the Balero S2 folder with the Files app. Choose your own cover image for each game.</p>
-            </div>
-            <div class="card">
-                <div class="card-icon">🎮</div>
-                <h3>Touch or controller</h3>
-                <p>Games play in landscape, with touch controls or a game controller supported by iOS. Move and resize every touch control in the layout editor.</p>
-            </div>
-            <div class="card">
-                <div class="card-icon">💾</div>
-                <h3>Saves and settings</h3>
-                <p>Ten save state slots per game, each with a picture. Memory cards, hotkeys and presets, plus settings for each game: graphics, emulation, audio, controls, memory cards and patches.</p>
-            </div>
-            <div class="card">
-                <div class="card-icon">🔒</div>
-                <h3>Private and offline</h3>
-                <p>No account, analytics, advertising or tracking. Your files, saves and settings stay on your device. See the <a href="privacy.html" style="color: var(--accent-cyan);">privacy policy</a>.</p>
-            </div>
-        </div>
-
-        <section class="specs" id="specs">
-            <div class="specs-header">Details</div>
-            <div class="specs-row">
-                <div class="specs-label">Devices</div>
-                <div class="specs-val">iPhone and iPad, iOS 17.4 or later / iPadOS 17.4 or later</div>
-            </div>
-            <div class="specs-row">
-                <div class="specs-label">Formats</div>
-                <div class="specs-val">Disc images .iso, .bin, .m3u; homebrew .elf</div>
-            </div>
-            <div class="specs-row">
-                <div class="specs-label">What you supply</div>
-                <div class="specs-val">Every game and the system BIOS, dumped from discs and a console you own. No games, disc images or BIOS are included, and Balero S2 does not sell, link to or help you obtain them.</div>
-            </div>
-            <div class="specs-row">
-                <div class="specs-label">Emulation</div>
-                <div class="specs-val">Interpreters only; no code generated at run time</div>
-            </div>
-            <div class="specs-row">
-                <div class="specs-label">Graphics</div>
-                <div class="specs-val">Metal, up to 6x the original resolution</div>
-            </div>
-            <div class="specs-row">
-                <div class="specs-label">Licence</div>
-                <div class="specs-val">Free software under the GNU General Public License, version 3. Its emulation core comes from the PCSX2 project, through the ARMSX2 port. Complete source code of any shipped version is available on request from <a href="mailto:zenithblue.dev@gmail.com" style="color: var(--accent-cyan);">zenithblue.dev@gmail.com</a>.</div>
-            </div>
-            <div class="specs-row">
-                <div class="specs-label">Help</div>
-                <div class="specs-val"><a href="support.html" style="color: var(--accent-cyan);">Support</a> · <a href="privacy.html" style="color: var(--accent-cyan);">Privacy policy</a></div>
-            </div>
-        </section>
-
-        <footer>
-            <p>Balero S2 is an independent project. It is not affiliated with, endorsed by or sponsored by any console maker or game publisher. All trademarks belong to their owners.</p>
-            <p style="margin-top: 8px;">&copy; 2026 ZenithBlue.</p>
-        </footer>
+<main id="main">
+<div class="hero">
+  <picture>
+    <source media="(min-width: 900px)" srcset="img/header-2400.webp">
+    <img src="img/header-1200.webp" width="1200" height="675" fetchpriority="high" alt="Balero S2, retro console emulator: a phone and a tablet show the Library, a game page and the touch layout editor, in front of rows of cover art.">
+  </picture>
+  <div class="wrap hero-text">
+    <div class="hero-id">
+      <img src="img/icon-256.webp" width="72" height="72" alt="Balero S2 app icon: a thumbstick on a pearl-white tile.">
+      <div>
+        <h1>Balero S2</h1>
+        <p class="sub">Play classics from your discs.</p>
+      </div>
     </div>
+    <p class="lede">A retro console emulator for your phone and tablet. Import the discs you own, add your own covers and play with touch controls you can rearrange, or a game controller.</p>
+    <div class="cta">
+      <span class="btn btn-solid soon" role="note">Coming soon to the App Store</span>
+      <a class="btn btn-line" href="#screenshots">See screenshots</a>
+    </div>
+  </div>
+</div>
+
+<div class="notice">
+  <div class="wrap"><p><strong>No games included.</strong> You provide every game and the system BIOS yourself. Balero S2 includes no games, disc images or BIOS, and it does not sell, link to or help you obtain them.</p></div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <p class="eyebrow">What it does</p>
+    <h2>Your library, your controls.</h2>
+    <p class="lede">Balero S2 plays homebrew, and disc images that you have legally dumped from discs and a console you own.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>Your library</h3>
+        <ul>
+          <li>Import disc images (.iso, .bin, .m3u) and homebrew (.elf) with the file picker, or copy them into the Balero S2 folder</li>
+          <li>Search, favourites and filters for what you have played and what is new</li>
+          <li>Pick your own cover image for each game, or keep the plain placeholder</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Play</h3>
+        <ul>
+          <li>Full screen in landscape</li>
+          <li>Touch controls with a d-pad, two sticks, shoulder buttons and triggers</li>
+          <li>Move and resize every touch control in the layout editor</li>
+          <li>Game controllers and keyboards; the touch controls can hide when a controller connects</li>
+          <li>Ten save state slots per game, each with a picture</li>
+          <li>Quick settings while you play: resolution, aspect ratio and speed</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Make it yours</h3>
+        <ul>
+          <li>Up to 6x the original resolution, with sharpening and scanlines</li>
+          <li>Settings for each game: graphics, emulation, audio, controls, memory cards and patches</li>
+          <li>Hotkeys, memory cards and presets in Settings</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow">Performance and privacy</p>
+      <h2>Honest about speed. Quiet about you.</h2>
+      <p>This version runs the console's processors with interpreters only and never generates code at run time. Speed depends on your device and the game, and some games run below full speed. We make no promise that any particular title will run.</p>
+      <p>Balero S2 collects no data. It has no accounts, analytics, advertising or tracking. Your games, saves and settings stay on your device.</p>
+    </div>
+    <img src="img/search-1600.webp" width="1600" height="1067" loading="lazy" decoding="async" alt="Balero S2, retro console emulator. Play the discs you own: a phone in landscape shows the Library screen in front of a wall of cover art.">
+  </div>
+</section>
+
+<section id="screenshots" class="gallery">
+  <div class="wrap">
+    <p class="eyebrow">Screenshots</p>
+    <h2>A look inside.</h2>
+    <p class="hint">Scroll sideways, or focus a row and use the arrow keys.</p>
+    <h3 id="g-phone">On a phone</h3>
+    <ul class="strip phone" tabindex="0" aria-labelledby="g-phone">
+        <li><img src="img/phone-01-480.webp" srcset="img/phone-01-480.webp 480w, img/phone-01-720.webp 720w" sizes="(min-width: 720px) 250px, 62vw" width="480" height="1043" loading="lazy" decoding="async" alt="Your retro library: the Library screen with a Start here panel, an Import disc button and a shelf of cover art."></li>
+        <li><img src="img/phone-02-480.webp" srcset="img/phone-02-480.webp 480w, img/phone-02-720.webp 720w" sizes="(min-width: 720px) 250px, 62vw" width="480" height="1043" loading="lazy" decoding="async" alt="Every game, its own setup: a game page with Play, save states, controls, memory cards and patches."></li>
+        <li><img src="img/phone-03-480.webp" srcset="img/phone-03-480.webp 480w, img/phone-03-720.webp 720w" sizes="(min-width: 720px) 250px, 62vw" width="480" height="1043" loading="lazy" decoding="async" alt="Pause, save, play on: the pause menu with Resume, Save and Load, and the quick settings sheet."></li>
+        <li><img src="img/phone-04-480.webp" srcset="img/phone-04-480.webp 480w, img/phone-04-720.webp 720w" sizes="(min-width: 720px) 250px, 62vw" width="480" height="1043" loading="lazy" decoding="async" alt="Touch controls, your layout: the layout editor with a d-pad, a stick and shoulder buttons you can move and resize."></li>
+        <li><img src="img/phone-05-480.webp" srcset="img/phone-05-480.webp 480w, img/phone-05-720.webp 720w" sizes="(min-width: 720px) 250px, 62vw" width="480" height="1043" loading="lazy" decoding="async" alt="Or grab a controller: the touch layout next to a generic game controller."></li>
+        <li><img src="img/phone-06-480.webp" srcset="img/phone-06-480.webp 480w, img/phone-06-720.webp 720w" sizes="(min-width: 720px) 250px, 62vw" width="480" height="1043" loading="lazy" decoding="async" alt="Made for how you play: save states, up to 6x resolution, quick settings and per-game settings."></li>
+        <li><img src="img/phone-07-480.webp" srcset="img/phone-07-480.webp 480w, img/phone-07-720.webp 720w" sizes="(min-width: 720px) 250px, 62vw" width="480" height="1043" loading="lazy" decoding="async" alt="Fine-tune the picture: graphics settings for resolution and aspect ratio, and emulation speed settings."></li>
+        <li><img src="img/phone-08-480.webp" srcset="img/phone-08-480.webp 480w, img/phone-08-720.webp 720w" sizes="(min-width: 720px) 250px, 62vw" width="480" height="1043" loading="lazy" decoding="async" alt="Your discs, your device: the BIOS screen asks for a BIOS from a console you own, above the Balero S2 icon."></li>
+    </ul>
+    <h3 id="g-tablet">On a tablet</h3>
+    <ul class="strip tablet" tabindex="0" aria-labelledby="g-tablet">
+        <li><img src="img/tablet-01-600.webp" srcset="img/tablet-01-600.webp 600w, img/tablet-01-1000.webp 1000w" sizes="(min-width: 720px) 380px, 80vw" width="600" height="800" loading="lazy" decoding="async" alt="Your retro library on a tablet: the Library screen with a Start here panel and a row of cover art."></li>
+        <li><img src="img/tablet-02-600.webp" srcset="img/tablet-02-600.webp 600w, img/tablet-02-1000.webp 1000w" sizes="(min-width: 720px) 380px, 80vw" width="600" height="800" loading="lazy" decoding="async" alt="Every game, its own setup, on a tablet: a game page with settings, controls, patches and saves."></li>
+        <li><img src="img/tablet-03-600.webp" srcset="img/tablet-03-600.webp 600w, img/tablet-03-1000.webp 1000w" sizes="(min-width: 720px) 380px, 80vw" width="600" height="800" loading="lazy" decoding="async" alt="Pause, save, play on, on a tablet: the pause menu and quick settings."></li>
+        <li><img src="img/tablet-04-600.webp" srcset="img/tablet-04-600.webp 600w, img/tablet-04-1000.webp 1000w" sizes="(min-width: 720px) 380px, 80vw" width="600" height="800" loading="lazy" decoding="async" alt="Touch controls, your layout, on a tablet: the layout editor."></li>
+        <li><img src="img/tablet-05-600.webp" srcset="img/tablet-05-600.webp 600w, img/tablet-05-1000.webp 1000w" sizes="(min-width: 720px) 380px, 80vw" width="600" height="800" loading="lazy" decoding="async" alt="Or grab a controller, on a tablet: the touch layout next to a generic game controller."></li>
+        <li><img src="img/tablet-06-600.webp" srcset="img/tablet-06-600.webp 600w, img/tablet-06-1000.webp 1000w" sizes="(min-width: 720px) 380px, 80vw" width="600" height="800" loading="lazy" decoding="async" alt="Made for how you play, on a tablet: save states, up to 6x resolution, quick settings and per-game settings."></li>
+        <li><img src="img/tablet-07-600.webp" srcset="img/tablet-07-600.webp 600w, img/tablet-07-1000.webp 1000w" sizes="(min-width: 720px) 380px, 80vw" width="600" height="800" loading="lazy" decoding="async" alt="Fine-tune the picture, on a tablet: graphics and emulation speed settings."></li>
+        <li><img src="img/tablet-08-600.webp" srcset="img/tablet-08-600.webp 600w, img/tablet-08-1000.webp 1000w" sizes="(min-width: 720px) 380px, 80vw" width="600" height="800" loading="lazy" decoding="async" alt="Your discs, your device, on a tablet: bring your own BIOS, with no accounts, ads or tracking."></li>
+    </ul>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <p class="eyebrow">Questions</p>
+    <h2>FAQ</h2>
+    <details><summary>Does Balero S2 include any games or BIOS?</summary><p>No. Balero S2 includes no games, disc images or system BIOS, and it does not sell, link to or help you obtain them. Play homebrew, or disc images you have legally dumped from discs you own.</p></details>
+    <details><summary>Where do I get a BIOS?</summary><p>You dump it yourself from a console you own, then import it in Settings &gt; BIOS. Without one, starting a game shows an alert that explains a BIOS is required.</p></details>
+    <details><summary>Which file types can I import?</summary><p>Disc images (.iso, .bin, .m3u) and homebrew (.elf). Use Import disc in the Library, or copy files into the Balero S2 folder.</p></details>
+    <details><summary>Does it work offline? What does it collect?</summary><p>It needs no connection and no account. Balero S2 collects no data and has no analytics, advertising or tracking. Read the <a href="privacy.html">privacy policy</a>.</p></details>
+    <details><summary>Which controllers work?</summary><p>Game controllers and keyboards that your device supports, plus on-screen touch controls you can move and resize. The touch controls can hide when a controller connects.</p></details>
+    <details><summary>Will my game run at full speed?</summary><p>It depends on your device and the game. The emulator uses interpreters only, so some games run below full speed. We make no promise that any particular title will run.</p></details>
+    <details><summary>When can I get it?</summary><p>Balero S2 is coming soon to the App Store.</p></details>
+    <p style="margin-top:24px">More answers on the <a href="support.html">support page</a>.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <nav aria-label="Footer">
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="support.html#source">Licences and source</a>
+    </nav>
+    <p>Balero S2 is free software under the GNU General Public License, version 3. Its emulation core comes from the PCSX2 project, through the ARMSX2 port. Source code is available on request; see the <a href="support.html#source">support page</a>.</p>
+    <p>Balero S2 is an independent project. It is not affiliated with, endorsed by or sponsored by any console maker or game publisher. All trademarks belong to their owners.</p>
+    <p>© 2026 ZenithBlue</p>
+  </div>
+</footer>
 </body>
 </html>
